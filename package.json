@@ -1,0 +1,24 @@
+{
+  "name": "deep-write",
+  "version": "1.0.0",
+  "description": "Spatial canvas for authoring and organizing related markdown notes as a visual tree of cards.",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "version": "node version-bump.mjs && git add manifest.json versions.json"
+  },
+  "keywords": [],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^16.11.6",
+    "esbuild": "0.25.5",
+    "tslib": "2.4.0",
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "monkey-around": "^3.0.0",
+    "obsidian": "latest"
+  }
+}

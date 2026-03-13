@@ -1,0 +1,10 @@
+{
+  "id": "deep-write",
+  "name": "Deep Write",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "Spatial canvas for authoring and organizing related markdown notes as a visual tree of cards.",
+  "author": "Deep Write",
+  "authorUrl": "",
+  "isDesktopOnly": false
+}

@@ -1,0 +1,387 @@
+/* ═══════════════════════════════════════════════════════════════
+   Deep Write — Canvas & Card Styles
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Plugin-level colour tokens ───────────────────────────────── */
+.dw-view {
+  --dw-active:    #3b82f6;  /* blue  — focused/active card          */
+  --dw-drop-ok:   #22c55e;  /* green — valid drop target             */
+  --dw-drop-bad:  #ef4444;  /* red   — invalid / no-drop (reserved)  */
+}
+
+/* ── View container ───────────────────────────────────────────── */
+.dw-view {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--background-secondary);
+  user-select: none;
+}
+
+/* ── Canvas viewport ──────────────────────────────────────────── */
+.dw-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: default;
+}
+
+.dw-canvas--panning {
+  cursor: grabbing;
+}
+
+/* ── World (transform container) ─────────────────────────────── */
+.dw-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* ── SVG connection lines ─────────────────────────────────────── */
+.dw-connections {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.dw-connection {
+  fill: none;
+  stroke: var(--color-base-30);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+/* ── Cards ────────────────────────────────────────────────────── */
+.dw-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--background-primary);
+  border: 1.5px solid var(--background-modifier-border);
+  border-radius: var(--radius-m, 8px);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.08),
+    0 4px 12px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  transition:
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+  cursor: default;
+  /* transform is set programmatically */
+}
+
+.dw-card:hover {
+  border-color: var(--background-modifier-border-hover);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.12),
+    0 6px 20px rgba(0, 0, 0, 0.10);
+}
+
+.dw-card--active {
+  border-color: var(--dw-active) !important;
+  box-shadow:
+    0 0 0 2px var(--dw-active),
+    0 4px 24px rgba(0, 0, 0, 0.18) !important;
+  z-index: 10;
+}
+
+.dw-card--dragging {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* Valid drop target (reparent or promote) */
+.dw-card--drop-target,
+.dw-card--promote-target {
+  border-color: var(--dw-drop-ok) !important;
+  background: var(--background-modifier-hover);
+  box-shadow: 0 0 0 3px var(--dw-drop-ok) !important;
+  opacity: 1 !important;
+}
+
+/* ── Card header — drag handle only ─────────────────────────── */
+.dw-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 6px 6px 2px 6px;
+  flex-shrink: 0;
+  min-height: 20px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.dw-card:hover .dw-card-header,
+.dw-card--active .dw-card-header {
+  opacity: 1;
+}
+
+.dw-card-drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  cursor: grab;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+
+.dw-card-drag-handle:hover {
+  opacity: 1;
+  background: var(--background-modifier-hover);
+}
+
+.dw-card-drag-handle:active {
+  cursor: grabbing;
+}
+
+/* Drag handle icon — six dots (2×3 grid) */
+.dw-drag-icon {
+  display: block;
+  width: 10px;
+  height: 14px;
+  background-image: radial-gradient(circle, currentColor 1.5px, transparent 1.5px);
+  background-size: 5px 5px;
+  background-repeat: repeat;
+}
+
+/* ── Inline title (replaces header title bar) ────────────────── */
+.dw-card-inline-title {
+  font-size: 1.6em;
+  font-weight: 700;
+  color: var(--text-normal);
+  padding: 10px 14px 6px 14px;
+  line-height: 1.3;
+  cursor: text;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.15s;
+  box-sizing: border-box;
+}
+
+.dw-card-inline-title:hover {
+  border-bottom-color: var(--background-modifier-border);
+}
+
+/* ── Inline rename input — must match title exactly to prevent jump ── */
+.dw-card-rename-input {
+  /* Same box model as .dw-card-inline-title */
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px 6px 14px;
+  font-size: 1.6em;
+  font-weight: 700;
+  line-height: 1.3;
+  /* Visual difference: active underline instead of transparent border */
+  border: none;
+  border-bottom: 2px solid var(--dw-active);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-normal);
+  outline: none;
+  display: block;
+  margin: 0;
+}
+
+/* ── Card body / editor ──────────────────────────────────────── */
+.dw-card-body {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Override Obsidian editor defaults inside the card */
+.dw-card-body .cm-editor {
+  flex: 1;
+  min-height: 0;
+  font-size: var(--font-text-size);
+  background: transparent;
+}
+
+.dw-card-body .cm-scroller {
+  padding: 6px 14px 10px 14px;
+  overflow: auto;
+  height: 100%;
+}
+
+.dw-card-body .cm-content {
+  min-height: 100%;
+}
+
+/* ── Ghost card during drag ──────────────────────────────────── */
+.dw-drag-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0.85;
+  z-index: 100;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.22),
+    0 2px 8px rgba(0, 0, 0, 0.14);
+  border-radius: var(--radius-m, 8px);
+  border: 1.5px solid var(--dw-drop-ok);
+  background: var(--background-primary);
+}
+
+/* ── Sibling reorder drop line ──────────────────────────────── */
+.dw-drop-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--dw-drop-ok);
+  pointer-events: none;
+  z-index: 50;
+}
+
+
+/* ── Zoom controls (fixed, upper-left) ──────────────────────── */
+.dw-zoom-controls {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m, 8px);
+  padding: 3px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  pointer-events: all;
+}
+
+.dw-zoom-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: var(--radius-s, 4px);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: var(--font-ui-small);
+  transition: background 0.1s, color 0.1s;
+  padding: 0;
+}
+
+.dw-zoom-btn:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.dw-zoom-reset {
+  width: auto;
+  padding: 0 6px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* ── Zoom / pan state hints ─────────────────────────────────── */
+.dw-canvas[data-zoom]::after {
+  content: attr(data-zoom);
+  position: absolute;
+  bottom: 12px;
+  right: 16px;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  background: var(--background-secondary);
+  padding: 2px 8px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+/* ── Resize handle (bottom-right corner) ────────────────────── */
+.dw-card-resize-handle {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  cursor: se-resize;
+  opacity: 0;
+  transition: opacity 0.15s;
+  /* Two diagonal lines drawn as a box-shadow trick */
+  background-image:
+    linear-gradient(135deg, transparent 50%, var(--text-faint) 50%),
+    linear-gradient(135deg, transparent 65%, var(--text-faint) 65%);
+  background-size: 10px 10px;
+  background-position: bottom 2px right 2px;
+  background-repeat: no-repeat;
+}
+
+.dw-card:hover .dw-card-resize-handle,
+.dw-card--active .dw-card-resize-handle {
+  opacity: 1;
+}
+
+.dw-card--resizing {
+  user-select: none;
+}
+
+/* ── Delete confirmation modal ──────────────────────────────── */
+.dw-delete-desc {
+  color: var(--text-normal);
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.dw-delete-btn-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.dw-delete-btn-row button {
+  padding: 6px 16px;
+  border-radius: var(--radius-s, 4px);
+  cursor: pointer;
+  font-size: var(--font-ui-small);
+}
+
+/* ── Dark mode tweaks ───────────────────────────────────────── */
+
+.theme-dark .dw-card {
+  box-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.3),
+    0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+.theme-dark .dw-card--active {
+  box-shadow:
+    0 0 0 2px var(--dw-active),
+    0 4px 28px rgba(0, 0, 0, 0.45) !important;
+}
+
+.theme-dark .dw-connection {
+  opacity: 0.5;
+}
+
+/* ── Smooth card position transitions (used by centering) ────── */
+.dw-world {
+  transition: none; /* set programmatically during centering */
+}
